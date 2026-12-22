@@ -18,3 +18,8 @@ test('manifest icons exist at the size they claim', () => {
     assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, i.sizes);
   }
 });
+
+test('the offline version changes whenever a file does, so phones update', async () => {
+  const { stamp } = await import('../stamp.mjs');
+  assert.equal(text('sw.js').match(/VERSION = '(.+?)'/)[1], stamp(), 'run: npm run stamp');
+});

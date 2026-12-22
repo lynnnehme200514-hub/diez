@@ -1,5 +1,6 @@
 import { VERBS, TENSES, PRONOUN, conj, grade, isIrregular } from './engine.js';
 import { FOCUS, WHY, WARMUP } from './data.js';
+import { LESSONS } from './lessons.js';
 import { SESSION, PHASES, load, newState, isoDay, focusFor, createSession, wall, accuracy, mixups, stubborn } from './session.js';
 import { build, diagnose, shortName, SENSE } from './explain.js';
 import { tile } from './tile.js';
@@ -330,12 +331,41 @@ function progress() {
   });
 }
 
-// ---------- cheat sheet ----------
+// ---------- lessons ----------
+
+const AREAS = [['present', 'Now'], ['past', 'The past'], ['future', 'What’s coming'], ['unreal', 'Would and if']];
+const PERSON_HEAD = q => q === 'part' ? 'participle' : PRONOUN[q];
+
+/** One group of exceptions: a table of verb, then the forms that show the change. */
+function exceptionHtml(l, g) {
+  const t = g.tense ?? l.exceptionsOf;
+  let body = '';
+  if (g.rows) body = `<table>${g.rows.map(([a, b]) => `<tr><td lang="es">${a}</td><td>${b}</td></tr>`).join('')}</table>`;
+  else if (g.verbs && g.show.length === 6) body = g.verbs.map(v => `<h4 lang="es">${v}</h4>${formGrid(v, t)}`).join('');
+  else if (g.verbs) body = `<table class="verbs"><tr><th></th>${g.show.map(q => `<th>${PERSON_HEAD(q)}</th>`).join('')}</tr>${g.verbs.map(v => `<tr lang="es"><th scope="row">${v}</th>${g.show.map(q => `<td>${conj(v, t, q === 'part' ? '1s' : q)}</td>`).join('')}</tr>`).join('')}</table>`;
+  return `<div class="group"><h3>${g.title}</h3>${g.note ? `<p class="muted">${g.note}</p>` : ''}${body}</div>`;
+}
+
+const list = items => `<ul>${items.map(x => `<li>${x}</li>`).join('')}</ul>`;
+
+function lessonPage(l) {
+  app.innerHTML = `<article class="page lesson ${l.group}">
+    <header><a class="back" href="#lessons">All lessons</a><h1>${l.title}</h1><p class="chip" lang="es">${l.es}</p><p class="what">${l.what}</p></header>
+    <section><h2>When to use it</h2>${list(l.when)}</section>
+    <section><h2>How to make it</h2>${list(l.how)}${(l.tables ?? []).map(x => `<h4 lang="es">${x.label ?? x.v}</h4>${formGrid(x.v, x.t)}`).join('')}</section>
+    ${l.exceptions.length ? `<section><h2>Exceptions</h2>${l.exceptions.map(g => exceptionHtml(l, g)).join('')}</section>` : ''}
+    <section><h2>Examples</h2><table>${l.examples.map(([a, b]) => `<tr><td lang="es">${a}</td><td>${b}</td></tr>`).join('')}</table></section>
+    <section><h2>The usual mistake</h2><p class="trap">${l.trap}</p></section>
+    <a class="line-btn back-btn" href="#lessons">All lessons</a></article>`;
+}
 
 let lookup = 'hacer';
-function rules() {
+function lessons() {
+  const id = location.hash.split('/')[1], one = LESSONS.find(l => l.id === id);
+  if (one) return lessonPage(one);
   const verbs = Object.keys(VERBS).filter(v => !VERBS[v].solo).sort((a, b) => a.localeCompare(b, 'es'));
-  app.innerHTML = `<div class="page"><section><h1>Every rule, on one page</h1><div class="times" style="gap:0">${FOCUS.map(f => `<details><summary>${tile(f.id)}<span lang="es">${f.title}</span></summary>${ruleCard(f)}</details>`).join('')}</div></section>
+  app.innerHTML = `<div class="page"><section><h1>Lessons</h1><p class="muted about">Each time in plain words, with every exception the app trains.</p>
+    ${AREAS.map(([g, name]) => `<div class="area ${g}"><h2>${name}</h2>${LESSONS.filter(l => l.group === g).map(l => `<a class="entry" href="#lessons/${l.id}"><strong>${l.title}</strong><span lang="es">${l.es}</span></a>`).join('')}</div>`).join('')}</section>
     <section><h2 id="look">Look up a verb</h2><select id="verb" aria-labelledby="look">${verbs.map(v => `<option value="${v}" ${v === lookup ? 'selected' : ''}>${v}, ${VERBS[v].en}</option>`).join('')}</select><div id="table"></div></section></div>`;
   const draw = () => {
     $('#table').innerHTML = ['pres', 'perf', 'pret', 'impf', 'fut', 'cond', 'isub'].map(t => `<div class="tense ${group(t)}"><p><span class="chip">${TENSES[t].name}</span><span>${isIrregular(lookup, t) ? 'irregular' : 'regular'}</span></p>${formGrid(lookup, t)}${t !== 'perf' && build(lookup, t, '3s') ? `<p class="muted" style="display:block">${build(lookup, t, '3s')}</p>` : ''}</div>`).join('');
@@ -346,18 +376,31 @@ function rules() {
 
 // ---------- routes ----------
 
-const route = () => ({ '#session': 'session', '#progress': 'progress', '#rules': 'rules' })[location.hash] ?? 'today';
+const route = () => ({ '#session': 'session', '#progress': 'progress', '#lessons': 'lessons' })[location.hash.split('/')[0]] ?? 'today';
 function go() {
   const r = route();
   if (r !== 'session') stopSession();
+  if (updateWaiting && r !== 'session') return location.reload();
   document.body.classList.toggle('busy', r === 'session');
   document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  ({ today, progress, rules, session: startSession })[r]();
+  ({ today, progress, lessons, session: startSession })[r]();
   scrollTo(0, 0);
 }
+// A new version was downloaded: switch to it, but never in the middle of a session.
+let updateWaiting = false;
 addEventListener('hashchange', go);
 // Opening the app always lands on Today, even if it was closed in the middle of a session.
 if (route() === 'session') history.replaceState(null, '', '#today');
 go();
 
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker, updating = !!sw.controller;
+  sw.register('sw.js').then(reg => {
+    // An iPhone often wakes the app without reloading it, so ask again each time.
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg.update().catch(() => {}); });
+  }).catch(() => {});
+  sw.addEventListener('controllerchange', () => {
+    if (!updating) return;
+    if (route() === 'session') updateWaiting = true; else location.reload();
+  });
+}

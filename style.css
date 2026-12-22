@@ -163,14 +163,28 @@ h2 + .set { margin-top: 12px; }
 .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 textarea { width: 100%; min-height: 90px; margin-top: 12px; border: 2px solid var(--line); border-radius: 4px; background: var(--ground); padding: 10px; font-size: 16px; }
 
-/* Cheat sheet */
+/* Lessons */
+.area { margin-top: 24px; display: grid; }
+.area h2 { margin-bottom: 8px; }
+.entry { display: grid; gap: 2px; padding: 12px 0 12px 16px; border-top: 1px solid var(--line); box-shadow: inset 6px 0 var(--t); color: inherit; text-decoration: none; min-height: 60px; }
+.entry span { color: var(--soft); font-size: 15px; }
+.lesson header { display: grid; gap: 10px; justify-items: start; }
+.lesson .what { font-size: 19px; }
+.lesson section { display: grid; gap: 12px; }
+.lesson ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.lesson h3 { font-size: 18px; }
+.lesson h4 { margin: 6px 0 0; font-size: 17px; }
+.group { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+.lesson table { border-collapse: collapse; width: 100%; font-size: 16px; }
+.lesson td, .lesson th { padding: 7px 10px 7px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.lesson .verbs th { font-weight: 400; color: var(--soft); font-size: 14px; }
+.lesson .verbs th[scope="row"] { color: var(--ink); font-weight: 700; font-size: 16px; }
+.lesson .trap { background: var(--t); color: var(--on); padding: 12px 14px; border-radius: 3px; }
+.back { color: var(--link); display: inline-flex; align-items: center; min-height: 44px; }
+.back-btn { display: grid; place-items: center; color: inherit; text-decoration: none; }
+
+/* Reference */
 select { width: 100%; min-height: 52px; border: 2px solid var(--line); border-radius: 4px; background: var(--ground); padding: 0 12px; font-size: 18px; font-weight: 600; margin-top: 12px; }
-details { border-top: 1px solid var(--line); }
-details:last-child { border-bottom: 1px solid var(--line); }
-summary { display: flex; align-items: center; gap: 12px; min-height: 60px; cursor: pointer; font-weight: 700; list-style: none; }
-summary::-webkit-details-marker { display: none; }
-summary .tile { width: 38px; flex: none; }
-details > .rule, details > .forms { padding: 4px 0 20px; }
 .tense { padding: 14px 0; border-top: 1px solid var(--line); display: grid; gap: 8px; }
 .tense > p { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tense > p span:last-child { color: var(--soft); font-size: 15px; }

@@ -18,10 +18,11 @@ Missed items return a few questions later and again the next day. Right answers 
 
 - `engine.js` builds and grades every verb form
 - `data.js` holds the sentences and the fifteen topics
+- `lessons.js` holds the lessons; their verb forms come from `engine.js`
 - `session.js` plans each session and stores progress
 - `explain.js` writes the explanation after a mistake
 - `tile.js`, `app.js`, `style.css` are the screens
-- `sw.js` keeps the app offline. Change `VERSION` in it with every update, or phones keep the old copy.
+- `sw.js` keeps the app offline. Run `npm run stamp` after any change, or phones keep the old copy. A test fails if you forget.
 
 ## Check it
 
