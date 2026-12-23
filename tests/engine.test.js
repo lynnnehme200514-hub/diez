@@ -113,6 +113,34 @@ comer pret comí comiste comió comimos comisteis comieron
 comer impf comía comías comía comíamos comíais comían
 vivir pres vivo vives vive vivimos vivís viven
 vivir isub viviera vivieras viviera viviéramos vivierais vivieran
+ser prsub sea seas sea seamos seáis sean
+estar prsub esté estés esté estemos estéis estén
+ir prsub vaya vayas vaya vayamos vayáis vayan
+haber prsub haya hayas haya hayamos hayáis hayan
+saber prsub sepa sepas sepa sepamos sepáis sepan
+dar prsub dé des dé demos deis den
+ver prsub vea veas vea veamos veáis vean
+tener prsub tenga tengas tenga tengamos tengáis tengan
+hacer prsub haga hagas haga hagamos hagáis hagan
+caber prsub quepa quepas quepa quepamos quepáis quepan
+conocer prsub conozca conozcas conozca conozcamos conozcáis conozcan
+seguir prsub siga sigas siga sigamos sigáis sigan
+elegir prsub elija elijas elija elijamos elijáis elijan
+oír prsub oiga oigas oiga oigamos oigáis oigan
+construir prsub construya construyas construya construyamos construyáis construyan
+reír prsub ría rías ría riamos riáis rían
+poder prsub pueda puedas pueda podamos podáis puedan
+querer prsub quiera quieras quiera queramos queráis quieran
+jugar prsub juegue juegues juegue juguemos juguéis jueguen
+empezar prsub empiece empieces empiece empecemos empecéis empiecen
+buscar prsub busque busques busque busquemos busquéis busquen
+llegar prsub llegue llegues llegue lleguemos lleguéis lleguen
+pedir prsub pida pidas pida pidamos pidáis pidan
+sentir prsub sienta sientas sienta sintamos sintáis sientan
+dormir prsub duerma duermas duerma durmamos durmáis duerman
+hablar prsub hable hables hable hablemos habléis hablen
+comer prsub coma comas coma comamos comáis coman
+vivir prsub viva vivas viva vivamos viváis vivan
 `.trim().split('\n').map(l => l.split(' '));
 
 const PARTICIPLES = {
@@ -202,4 +230,15 @@ test('every verb conjugates in every tense without gaps', () => {
   for (const v of Object.keys(VERBS)) for (const t of ['pres','pret','impf','perf','plup','fut','cond','isub','condp','psub']) for (const p of PERSONS) {
     assert.match(conj(v, t, p), /^[a-záéíóúñü ]+$/, `${v} ${t} ${p}`);
   }
+});
+
+test('the present subjunctive is graded like any other time', () => {
+  assert.equal(grade('seas', 'ser', 'prsub', '2s').result, 'right');
+  assert.equal(grade('eres', 'ser', 'prsub', '2s').gaveTense, 'pres');
+  assert.equal(grade('fueras', 'ser', 'prsub', '2s').gaveTense, 'isub');
+  assert.equal(grade('este', 'estar', 'prsub', '3s').result, 'accent');
+  assert.equal(grade('esten', 'estar', 'prsub', '3p').result, 'accent');
+  assert.ok(grade('saba', 'saber', 'prsub', '1s').regularised);
+  assert.ok(isIrregular('buscar', 'prsub'));
+  assert.ok(!isIrregular('hablar', 'prsub'));
 });

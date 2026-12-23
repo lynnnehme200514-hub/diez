@@ -32,7 +32,7 @@ test('a verb listed as an exception really is one', () => {
 });
 
 test('no exception is left out of its lesson', () => {
-  for (const t of ['pres', 'pret', 'impf', 'fut', 'cond', 'isub', 'part']) {
+  for (const t of ['pres', 'prsub', 'pret', 'impf', 'fut', 'cond', 'isub', 'part']) {
     const lessons = LESSONS.filter(l => l.exceptionsOf === t);
     assert.ok(lessons.length, `no lesson for ${t}`);
     const all = new Set(lessons.flatMap(listed));

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { newState, load, isoDay, addDays, focusFor, createSession, wall, mixups, stubborn, accuracy, SESSION } from '../session.js';
 import { FOCUS, SENTENCES } from '../data.js';
+import { TENSES } from '../engine.js';
 import { conj, grade, accepted } from '../engine.js';
 
 // Small seeded generator, so a failing run can be repeated.
@@ -35,9 +36,9 @@ test('a session ends at ten minutes and not before', () => {
   assert.equal(s.next(600), null);
 });
 
-test('the session opens with one verb in seven times, same person', () => {
-  const first = play(newState(), '2026-12-13', right).slice(0, 7).map(x => x.item);
-  assert.deepEqual(first.map(i => i.gap.t), ['pres', 'perf', 'pret', 'impf', 'fut', 'cond', 'isub']);
+test('the session opens with one verb in eight times, same person', () => {
+  const first = play(newState(), '2026-12-13', right).slice(0, 8).map(x => x.item);
+  assert.deepEqual(first.map(i => i.gap.t), ['pres', 'perf', 'pret', 'impf', 'fut', 'cond', 'prsub', 'isub']);
   assert.equal(new Set(first.map(i => i.gap.v + i.gap.p)).size, 1);
 });
 
@@ -82,20 +83,39 @@ test('the same item never comes twice in a row', () => {
   }
 });
 
+// The topics added later come first, then the original plan from its start.
+const PLAN = [...FOCUS.filter(f => f.added), ...FOCUS.filter(f => !f.added)].map(f => f.id);
+
 test('topics follow the planned order, and skipped days skip nothing', () => {
-  const state = newState();
-  play(state, '2026-12-13', right);
-  assert.equal(focusFor(state, '2026-12-13').id, FOCUS[0].id);
-  assert.equal(focusFor(state, '2026-12-20').id, FOCUS[1].id);
+  const state = newState(), rng = seeded(5);
+  assert.deepEqual(PLAN.slice(0, 3), ['para', 'subirr', 'si2']);
+  PLAN.forEach((id, d) => {
+    const date = addDays('2026-12-13', d * 2);
+    assert.equal(focusFor(state, date).id, id, `day ${d + 1}`);
+    play(state, date, right, rng);
+    assert.equal(focusFor(state, date).id, id, 'the same topic all day');
+  });
+});
+
+test('someone already part way gets the new topics next, then carries on where they were', () => {
+  const state = newState(), rng = seeded(9);
+  const old = FOCUS.filter(f => !f.added);
+  old.slice(0, 5).forEach(f => { state.foc[f.id] = { acc: 1, at: state.done++ }; });
+  const seen = [0, 1, 2].map(d => {
+    const date = addDays('2026-12-23', d), id = focusFor(state, date).id;
+    play(state, date, right, rng);
+    return id;
+  });
+  assert.deepEqual(seen, ['para', 'subirr', old[5].id]);
 });
 
 test('after all topics, the weakest one returns', () => {
   const state = newState(), rng = seeded(3);
-  for (let d = 0; d < 15; d++) {
+  for (let d = 0; d < FOCUS.length; d++) {
     const date = addDays('2026-12-13', d), weak = focusFor(state, date).id === 'part';
     play(state, date, i => weak && i.phase === 'focus' ? wrong(i) : right(i), rng);
   }
-  assert.equal(focusFor(state, addDays('2026-12-13', 15)).id, 'part');
+  assert.equal(focusFor(state, addDays('2026-12-13', FOCUS.length)).id, 'part');
 });
 
 test('tap choices hold one right answer and three different wrong ones', () => {
@@ -145,7 +165,7 @@ test('the wall shows done, missed, today and coming days', () => {
   const w = wall(state, '2026-12-15');
   assert.equal(w.length, 35);
   assert.deepEqual(w.slice(0, 4).map(t => t.state), ['done', 'missed', 'today', 'ahead']);
-  assert.equal(w[0].focus, FOCUS[0].id);
+  assert.equal(w[0].focus, PLAN[0]);
   // After five full weeks the window slides by whole weeks, today stays in it.
   const later = wall(state, addDays('2026-12-13', 40));
   assert.equal(later.length, 35);
@@ -195,7 +215,7 @@ test('three months of practice reach most of the sentences', () => {
 test('a tense you know well is typed from the start, a shaky one is tapped first', () => {
   const modes = acc => {
     const state = newState();
-    for (const t of ['pres', 'perf', 'pret', 'impf', 'plup', 'fut', 'cond', 'isub']) state.tense[t] = Array.from({ length: 20 }, (_, i) => i < acc * 20 ? 1 : 0);
+    for (const t of Object.keys(TENSES)) state.tense[t] = Array.from({ length: 20 }, (_, i) => i < acc * 20 ? 1 : 0);
     const s = createSession(state, '2026-12-13', seeded(4)), out = new Set();
     for (let i = 0; i < 20; i++) out.add(s.next(400).mode);
     return [...out];
@@ -210,4 +230,14 @@ test('only items from earlier days are labelled as coming back', () => {
   assert.ok(day1.length && day1.every(x => x.item.fresh));
   const day2 = play(state, '2026-12-14', right).filter(x => x.item.phase === 'review' && !x.item.again);
   assert.ok(day2.length && day2.every(x => !x.item.fresh));
+});
+
+test('the present subjunctive keeps coming up in the daily session', () => {
+  const state = newState(), rng = seeded(11);
+  let days = 0;
+  for (let d = 0; d < 14; d++) {
+    const seen = play(state, addDays('2026-12-13', d), right, rng);
+    if (seen.some(x => x.item.phase !== 'warm' && x.item.kind !== 'rule' && gapsOf(x.item).some(g => g.t === 'prsub'))) days++;
+  }
+  assert.ok(days >= 11, `only ${days} of 14 days`);
 });

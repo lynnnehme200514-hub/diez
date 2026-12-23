@@ -17,7 +17,7 @@ Missed items return a few questions later and again the next day. Right answers 
 ## Files
 
 - `engine.js` builds and grades every verb form
-- `data.js` holds the sentences and the fifteen topics
+- `data.js` holds the sentences and the seventeen topics
 - `lessons.js` holds the lessons; their verb forms come from `engine.js`
 - `session.js` plans each session and stores progress
 - `explain.js` writes the explanation after a mistake

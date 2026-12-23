@@ -7,6 +7,7 @@ export const PRONOUN = { '1s': 'yo', '2s': 'tú', '3s': 'él / ella', '1p': 'nos
 // group: the four "times" the whole app is colour-coded by.
 export const TENSES = {
   pres:  { name: 'Presente', en: 'present', group: 'present', ex: 'hago' },
+  prsub: { name: 'Presente de subjuntivo', en: 'present subjunctive', group: 'unreal', ex: 'haga' },
   perf:  { name: 'Pretérito perfecto', en: 'present perfect', group: 'past', ex: 'he hecho' },
   pret:  { name: 'Pretérito indefinido', en: 'preterite', group: 'past', ex: 'hice' },
   impf:  { name: 'Pretérito imperfecto', en: 'imperfect', group: 'past', ex: 'hacía' },
@@ -22,22 +23,23 @@ export const TENSES = {
 // sc: stem change in the present. yo: irregular first person.
 // strong: irregular preterite stem. fut: irregular future/conditional stem.
 // part: irregular participle. y: i turns into y between vowels.
+// sub: present subjunctive that does not follow from the yo form.
 // A tense given as a string lists all six forms.
 export const VERBS = {
-  ser: { en: 'to be', pres: 'soy eres es somos sois son', pret: 'fui fuiste fue fuimos fuisteis fueron', impf: 'era eras era éramos erais eran' },
-  estar: { en: 'to be', pres: 'estoy estás está estamos estáis están', strong: 'estuv' },
-  ir: { en: 'to go', pres: 'voy vas va vamos vais van', pret: 'fui fuiste fue fuimos fuisteis fueron', impf: 'iba ibas iba íbamos ibais iban' },
-  haber: { en: 'there to be', pres: 'he has ha hemos habéis han', strong: 'hub', fut: 'habr' },
+  ser: { en: 'to be', pres: 'soy eres es somos sois son', pret: 'fui fuiste fue fuimos fuisteis fueron', impf: 'era eras era éramos erais eran', sub: 'sea seas sea seamos seáis sean' },
+  estar: { en: 'to be', pres: 'estoy estás está estamos estáis están', strong: 'estuv', sub: 'esté estés esté estemos estéis estén' },
+  ir: { en: 'to go', pres: 'voy vas va vamos vais van', pret: 'fui fuiste fue fuimos fuisteis fueron', impf: 'iba ibas iba íbamos ibais iban', sub: 'vaya vayas vaya vayamos vayáis vayan' },
+  haber: { en: 'there to be', pres: 'he has ha hemos habéis han', strong: 'hub', fut: 'habr', sub: 'haya hayas haya hayamos hayáis hayan' },
   tener: { en: 'to have', sc: 'e>ie', yo: 'tengo', strong: 'tuv', fut: 'tendr' },
   hacer: { en: 'to do, make', yo: 'hago', strong: 'hic', fut: 'har', part: 'hecho' },
   decir: { en: 'to say, tell', sc: 'e>i', yo: 'digo', strong: 'dij', fut: 'dir', part: 'dicho' },
   poder: { en: 'to be able to', sc: 'o>ue', strong: 'pud', fut: 'podr' },
   poner: { en: 'to put', yo: 'pongo', strong: 'pus', fut: 'pondr', part: 'puesto' },
   querer: { en: 'to want', sc: 'e>ie', strong: 'quis', fut: 'querr' },
-  saber: { en: 'to know', yo: 'sé', strong: 'sup', fut: 'sabr' },
+  saber: { en: 'to know', yo: 'sé', strong: 'sup', fut: 'sabr', sub: 'sepa sepas sepa sepamos sepáis sepan' },
   venir: { en: 'to come', sc: 'e>ie', yo: 'vengo', strong: 'vin', fut: 'vendr' },
   salir: { en: 'to leave, go out', yo: 'salgo', fut: 'saldr' },
-  dar: { en: 'to give', pres: 'doy das da damos dais dan', pret: 'di diste dio dimos disteis dieron' },
+  dar: { en: 'to give', pres: 'doy das da damos dais dan', pret: 'di diste dio dimos disteis dieron', sub: 'dé des dé demos deis den' },
   ver: { en: 'to see', pres: 'veo ves ve vemos veis ven', pret: 'vi viste vio vimos visteis vieron', impf: 'veía veías veía veíamos veíais veían', part: 'visto' },
   traer: { en: 'to bring', yo: 'traigo', strong: 'traj', part: 'traído' },
   conducir: { en: 'to drive', yo: 'conduzco', strong: 'conduj' },
@@ -53,7 +55,7 @@ export const VERBS = {
   leer: { en: 'to read', y: 1 },
   creer: { en: 'to believe', y: 1 },
   construir: { en: 'to build', pres: 'construyo construyes construye construimos construís construyen', y: 1 },
-  reír: { en: 'to laugh', pres: 'río ríes ríe reímos reís ríen', pret: 'reí reíste rio reímos reísteis rieron', part: 'reído' },
+  reír: { en: 'to laugh', pres: 'río ríes ríe reímos reís ríen', pret: 'reí reíste rio reímos reísteis rieron', part: 'reído', sub: 'ría rías ría riamos riáis rían' },
   pedir: { en: 'to ask for, order', sc: 'e>i' },
   seguir: { en: 'to follow, keep on', sc: 'e>i', yo: 'sigo' },
   conseguir: { en: 'to get, manage', sc: 'e>i', yo: 'consigo' },
@@ -132,6 +134,9 @@ const FUT = ['é', 'ás', 'á', 'emos', 'éis', 'án'];
 const COND = IMPF.e;
 const AUX = { perf: 'pres', plup: 'impf', condp: 'cond', psub: 'isub' };
 
+const OPPOSITE = { a: ['e', 'es', 'e', 'emos', 'éis', 'en'], e: ['a', 'as', 'a', 'amos', 'áis', 'an'] };
+const opposite = cls => OPPOSITE[cls === 'a' ? 'a' : 'e'];
+
 const deaccent = s => s.replace(/[áéíóú]/g, c => 'aeiou'['áéíóú'.indexOf(c)]);
 const cut = inf => ({ stem: inf.slice(0, -2), cls: deaccent(inf).slice(-2, -1) });
 const last = (s, from, to) => { const i = s.lastIndexOf(from); return s.slice(0, i) + to + s.slice(i + from.length); };
@@ -157,6 +162,22 @@ function present(v) {
   const forms = PRES[cls].map((e, i) => (V.sc && i !== 3 && i !== 4 ? change(v, stem) : stem) + e);
   if (V.yo) forms[0] = V.yo;
   return forms;
+}
+
+// Built on the yo form of the present (tengo, tenga), with the endings swapped.
+function presentSubjunctive(v) {
+  const V = VERBS[v];
+  if (V.sub) return list(V.sub);
+  const { stem, cls } = cut(v);
+  // -car, -gar and -zar verbs respell before e to keep their sound.
+  const spell = s => cls === 'a' ? s.replace(/c$/, 'qu').replace(/g$/, 'gu').replace(/z$/, 'c') : s;
+  return opposite(cls).map((end, i) => {
+    let base = stem;
+    if (V.yo || V.pres) base = present(v)[0].slice(0, -1);
+    else if (V.sc && i !== 3 && i !== 4) base = change(v, stem);
+    else if (V.sc && cls === 'i') base = V.sc[0] === 'o' ? last(stem, 'o', 'u') : last(stem, 'e', 'i');
+    return spell(base) + end;
+  });
 }
 
 function preterite(v) {
@@ -201,6 +222,7 @@ const futureStem = v => VERBS[v].fut || deaccent(v);
 function row(v, t) {
   switch (t) {
     case 'pres': return present(v);
+    case 'prsub': return presentSubjunctive(v);
     case 'pret': return preterite(v);
     case 'impf': return imperfect(v);
     case 'fut': return FUT.map(e => futureStem(v) + e);
@@ -232,6 +254,7 @@ export function regular(v, t, p) {
   const part = stem + (cls === 'a' ? 'ado' : 'ido');
   switch (t) {
     case 'pres': return stem + PRES[cls][i];
+    case 'prsub': return stem + opposite(cls)[i];
     case 'pret': return stem + PRET[k][i];
     case 'impf': return stem + IMPF[k][i];
     case 'fut': return deaccent(v) + FUT[i];

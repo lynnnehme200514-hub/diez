@@ -15,6 +15,8 @@ const MOTIF = [
   turn(4, '<path class="a" d="M50 50V16L72 28Z"/>') + '<circle class="b" cx="50" cy="50" r="8"/>',
   turn(4, '<circle class="a" cx="50" cy="35" r="15"/>') + '<circle class="w" cx="50" cy="50" r="13"/><circle class="b" cx="50" cy="50" r="8"/>',
   '<circle class="a" cx="50" cy="50" r="32"/><circle class="w" cx="50" cy="50" r="23"/>' + turn(6, '<circle class="b" cx="50" cy="35" r="5"/>') + '<circle class="a" cx="50" cy="50" r="8"/>',
+  // The ninth is for the seventeenth topic: eight drawings, glazed two ways, give sixteen.
+  turn(4, '<path class="a" d="M50 50C50 30 62 18 80 20C82 38 70 50 50 50Z"/>') + '<circle class="b" cx="50" cy="50" r="9"/>',
 ];
 
 const corner = turn(4, '<path class="k" d="M0 0H30A30 30 0 0 1 0 30Z"/><path class="w" d="M0 0H21A21 21 0 0 1 0 21Z"/><path class="k" d="M0 0H12A12 12 0 0 1 0 12Z"/>');
@@ -22,6 +24,6 @@ const corner = turn(4, '<path class="k" d="M0 0H30A30 30 0 0 1 0 30Z"/><path cla
 /** kind: 'full' is glazed, 'line' is the drawing before the colour goes on. */
 export function tile(focusId, kind = 'full') {
   const i = Math.max(0, FOCUS.findIndex(f => f.id === focusId));
-  const solid = i >= MOTIF.length ? ' solid' : '';
-  return `<svg viewBox="0 0 100 100" class="tile ${kind} ${FOCUS[i].group}${solid}" aria-hidden="true"><rect class="g" width="100" height="100"/>${corner}${MOTIF[i % MOTIF.length]}</svg>`;
+  const solid = i >= 8 && i < 16 ? ' solid' : '';
+  return `<svg viewBox="0 0 100 100" class="tile ${kind} ${FOCUS[i].group}${solid}" aria-hidden="true"><rect class="g" width="100" height="100"/>${corner}${MOTIF[i < 16 ? i % 8 : 8]}</svg>`;
 }

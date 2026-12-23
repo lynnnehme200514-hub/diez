@@ -299,7 +299,7 @@ document.addEventListener('visibilitychange', () => {
 // ---------- progress ----------
 
 function progress() {
-  const rows = ['pres', 'perf', 'pret', 'impf', 'plup', 'fut', 'cond', 'isub', 'psub', 'condp', 'part'].map(t => {
+  const rows = ['pres', 'prsub', 'perf', 'pret', 'impf', 'plup', 'fut', 'cond', 'isub', 'psub', 'condp', 'part'].map(t => {
     const a = accuracy(state, t), T = TENSES[t];
     return `<div class="${T.group}"><p>${T.name}<span>${a === null ? 'not yet' : Math.round(a * 100) + '%'}</span></p><div class="meter"><i style="width:${(a ?? 0) * 100}%"></i></div></div>`;
   }).join('');
@@ -333,7 +333,7 @@ function progress() {
 
 // ---------- lessons ----------
 
-const AREAS = [['present', 'Now'], ['past', 'The past'], ['future', 'What’s coming'], ['unreal', 'Would and if']];
+const AREAS = [['present', 'Now'], ['past', 'The past'], ['future', 'What’s coming'], ['unreal', 'Wishes, would and if']];
 const PERSON_HEAD = q => q === 'part' ? 'participle' : PRONOUN[q];
 
 /** One group of exceptions: a table of verb, then the forms that show the change. */
@@ -353,7 +353,7 @@ function lessonPage(l) {
     <header><a class="back" href="#lessons">All lessons</a><h1>${l.title}</h1><p class="chip" lang="es">${l.es}</p><p class="what">${l.what}</p></header>
     <section><h2>When to use it</h2>${list(l.when)}</section>
     <section><h2>How to make it</h2>${list(l.how)}${(l.tables ?? []).map(x => `<h4 lang="es">${x.label ?? x.v}</h4>${formGrid(x.v, x.t)}`).join('')}</section>
-    ${l.exceptions.length ? `<section><h2>Exceptions</h2>${l.exceptions.map(g => exceptionHtml(l, g)).join('')}</section>` : ''}
+    ${l.exceptions.length ? `<section><h2>${l.exceptionsOf ? 'Exceptions' : 'Good to know'}</h2>${l.exceptions.map(g => exceptionHtml(l, g)).join('')}</section>` : ''}
     <section><h2>Examples</h2><table>${l.examples.map(([a, b]) => `<tr><td lang="es">${a}</td><td>${b}</td></tr>`).join('')}</table></section>
     <section><h2>The usual mistake</h2><p class="trap">${l.trap}</p></section>
     <a class="line-btn back-btn" href="#lessons">All lessons</a></article>`;
@@ -368,7 +368,7 @@ function lessons() {
     ${AREAS.map(([g, name]) => `<div class="area ${g}"><h2>${name}</h2>${LESSONS.filter(l => l.group === g).map(l => `<a class="entry" href="#lessons/${l.id}"><strong>${l.title}</strong><span lang="es">${l.es}</span></a>`).join('')}</div>`).join('')}</section>
     <section><h2 id="look">Look up a verb</h2><select id="verb" aria-labelledby="look">${verbs.map(v => `<option value="${v}" ${v === lookup ? 'selected' : ''}>${v}, ${VERBS[v].en}</option>`).join('')}</select><div id="table"></div></section></div>`;
   const draw = () => {
-    $('#table').innerHTML = ['pres', 'perf', 'pret', 'impf', 'fut', 'cond', 'isub'].map(t => `<div class="tense ${group(t)}"><p><span class="chip">${TENSES[t].name}</span><span>${isIrregular(lookup, t) ? 'irregular' : 'regular'}</span></p>${formGrid(lookup, t)}${t !== 'perf' && build(lookup, t, '3s') ? `<p class="muted" style="display:block">${build(lookup, t, '3s')}</p>` : ''}</div>`).join('');
+    $('#table').innerHTML = ['pres', 'prsub', 'perf', 'pret', 'impf', 'fut', 'cond', 'isub'].map(t => `<div class="tense ${group(t)}"><p><span class="chip">${TENSES[t].name}</span><span>${isIrregular(lookup, t) ? 'irregular' : 'regular'}</span></p>${formGrid(lookup, t)}${t !== 'perf' && build(lookup, t, '3s') ? `<p class="muted" style="display:block">${build(lookup, t, '3s')}</p>` : ''}</div>`).join('');
   };
   $('#verb').addEventListener('change', e => { lookup = e.target.value; draw(); });
   draw();

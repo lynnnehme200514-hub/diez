@@ -6,7 +6,7 @@ import { SENTENCES, FOCUS, SI_CODES, WARMUP, WARMUP_VERBS } from './data.js';
 
 export const SESSION = 600;
 export const PHASES = [
-  { id: 'warm', name: 'One verb, seven times', until: 120 },
+  { id: 'warm', name: 'One verb, every time', until: 120 },
   { id: 'review', name: 'Back from earlier days', until: 210 },
   { id: 'focus', name: 'Topic of the day', until: 390 },
   { id: 'mix', name: 'Pick the right time', until: 510 },
@@ -54,7 +54,12 @@ export const stubborn = state => Object.entries(state.cards)
 export function focusFor(state, date) {
   const set = state.days[date]?.focus;
   if (set) return FOCUS.find(f => f.id === set) ?? FOCUS[0];
-  if (state.done < FOCUS.length) return FOCUS[state.done];
+  // A topic added later comes first, even for someone far into the plan.
+  const added = FOCUS.filter(f => f.added), planned = FOCUS.filter(f => !f.added);
+  const fresh = added.find(f => !state.foc[f.id]);
+  if (fresh) return fresh;
+  const at = Math.max(0, state.done - added.length);
+  if (at < planned.length) return planned[at];
   // Lowest score first, with a pull towards topics not seen for a while.
   const score = f => {
     const r = state.foc[f.id];
@@ -80,10 +85,10 @@ export function wall(state, today) {
 
 // Which other tenses make a believable wrong choice.
 const NEAR = {
-  pres: ['pret', 'impf', 'perf', 'fut', 'isub'], pret: ['impf', 'perf', 'plup', 'pres', 'cond'],
+  pres: ['prsub', 'pret', 'impf', 'perf', 'fut'], prsub: ['pres', 'isub', 'fut', 'cond', 'pret'], pret: ['impf', 'perf', 'plup', 'pres', 'cond'],
   impf: ['pret', 'cond', 'perf', 'plup', 'pres'], perf: ['pret', 'plup', 'impf', 'pres', 'cond'],
   plup: ['perf', 'pret', 'impf', 'condp', 'psub'], fut: ['cond', 'pres', 'isub', 'impf', 'pret'],
-  cond: ['fut', 'impf', 'isub', 'pres', 'pret'], isub: ['cond', 'impf', 'pret', 'pres', 'fut'],
+  cond: ['fut', 'impf', 'isub', 'pres', 'pret'], isub: ['cond', 'prsub', 'impf', 'pret', 'pres'],
   psub: ['condp', 'plup', 'isub', 'perf', 'cond'], condp: ['psub', 'plup', 'cond', 'perf', 'isub'],
 };
 

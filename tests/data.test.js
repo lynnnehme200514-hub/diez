@@ -1,11 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SENTENCES, FOCUS, WHY, WARMUP_VERBS, parse } from '../data.js';
+import { tile } from '../tile.js';
 import { VERBS, TENSES, PERSONS } from '../engine.js';
 
 // The tenses each code trains. A sentence filed under the wrong code would show
 // the wrong explanation, so every gap is checked against this.
 const EXPECT = {
+  Q1: ['prsub'], Q2: ['prsub'], Q3: ['prsub'], Q4: ['prsub'],
   P1: ['pret'], P2: ['pret'], I1: ['impf'], I2: ['impf'], F1: ['perf'], F2: ['perf'], L1: ['plup'],
   R1: ['pres'], R2: ['pres', 'fut'], U1: ['fut'], U2: ['fut'], S1: ['isub', 'cond'], C2: ['cond'], C3: ['cond'],
   S2: ['isub'], S3: ['isub'], S4: ['isub'], H1: ['psub', 'condp'], H2: ['psub', 'cond'],
@@ -38,6 +40,15 @@ test('every sentence is well formed and filed under the right code', () => {
       assert.ok(EXPECT[s.code].includes(g.t.split('/')[0]), `${s.code} ${g.t}: ${s.full}`);
     }
   }
+});
+
+test('the present subjunctive has its own sentences, for each kind of trigger', () => {
+  for (const code of ['Q1', 'Q2', 'Q3', 'Q4']) assert.ok(SENTENCES.filter(s => s.code === code).length >= 10, code);
+});
+
+test('no two topics share a tile', () => {
+  const art = FOCUS.map(f => tile(f.id).replace(/class="tile [^"]*"/, m => m.includes('solid') ? 'solid ' + f.group : f.group));
+  assert.equal(new Set(art).size, FOCUS.length);
 });
 
 test('no sentence appears twice', () => {

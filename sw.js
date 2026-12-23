@@ -1,6 +1,6 @@
 // Keeps the whole app on the phone, so it opens without internet.
 // After changing any file, run `npm run stamp`: phones then fetch the new copy.
-const VERSION = 'diez-292761a0';
+const VERSION = 'diez-85aaeebf';
 const FILES = ['./', 'index.html', 'style.css', 'app.js', 'engine.js', 'data.js', 'lessons.js', 'session.js', 'explain.js', 'tile.js', 'manifest.webmanifest', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {

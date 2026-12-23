@@ -1,4 +1,4 @@
-// Content: the practice sentences, the fifteen daily topics and the reasons
+// Content: the practice sentences, the seventeen daily topics and the reasons
 // shown after an answer.
 //
 // Sentence format, one per line:
@@ -299,6 +299,59 @@ H2: `
 [Si] {estudiar.psub.1s} Arquitectura, [ahora] {trabajar.cond.1s} en un estudio.|If I had studied architecture, I would be working in a studio now.
 [Si] {ahorrar.psub.1p} más, [hoy] {tener.cond.1p} una casa.|If we had saved more, we would have a house today.
 [Si] {dormir.psub.2s} bien, [ahora] no {estar.cond.2s} de mal humor.|If you had slept well, you wouldn't be in a bad mood now.`,
+Q1: `
+[Quiero que] {venir.prsub.2s} conmigo.|I want you to come with me.
+[Espero que] {tener.prsub.2s} un buen viaje.|I hope you have a good trip.
+[Ojalá] {hacer.prsub.3s:} sol mañana.|I hope it's sunny tomorrow.
+Mi madre [quiere que] {estudiar.prsub.1s} más.|My mother wants me to study more.
+[Te pido que] me {decir.prsub.2s} la verdad.|I'm asking you to tell me the truth.
+[Ojalá] {poder.prsub.2p} venir el sábado.|I hope you can all come on Saturday.
+El médico [quiere que] {dormir.prsub.1s} ocho horas.|The doctor wants me to sleep eight hours.
+¿[Quieres que] {poner.prsub.1s} la mesa?|Do you want me to set the table?
+[Espero que] no {ser.prsub.3s:} demasiado tarde.|I hope it isn't too late.
+Nos [han pedido que] {esperar.prsub.1p} aquí.|They've asked us to wait here.
+[Ojalá] {ganar.prsub.1p} el partido.|I hope we win the match.
+[Prefiero que] no {salir.prsub.2p} tan tarde.|I'd rather you all didn't go out so late.
+¡[Que] {tener.prsub.2s} un buen día!|Have a nice day!`,
+Q2: `
+Te lo explico [para que] lo {entender.prsub.2s}.|I'm explaining it so that you understand it.
+Habla más alto [para que] te {oír.prsub.1p}.|Speak up so that we can hear you.
+Llámame [antes de que] {salir.prsub.3s:} el tren.|Call me before the train leaves.
+Siempre se va [sin que] nadie lo {ver.prsub.3s:}.|He always leaves without anyone seeing him.
+Te dejo las llaves [para que] {abrir.prsub.2s} la puerta.|I'm leaving you the keys so that you can open the door.
+Os lo repito [para que] no {llegar.prsub.2p} tarde.|I'm saying it again so that you're not all late.
+Trabaja mucho [para que] sus hijos {vivir.prsub.3p} mejor.|She works hard so that her children can live better.
+Vámonos [antes de que] {empezar.prsub.3s:} a llover.|Let's go before it starts raining.
+Puedes quedarte [con tal de que] no {hacer.prsub.2s} ruido.|You can stay as long as you don't make noise.
+Voy a salir [a no ser que] {llover.prsub.3s:}.|I'm going out unless it rains.
+Pongo la calefacción [para que] no {tener.prsub.2p} frío.|I'm putting the heating on so that you're not all cold.
+Te doy la dirección [para que] no te {perder.prsub.2s}.|I'm giving you the address so that you don't get lost.`,
+Q3: `
+[Me alegro de que] {estar.prsub.2s} aquí.|I'm glad you're here.
+[Es importante que] {dormir.prsub.2s} bien.|It's important that you sleep well.
+[No creo que] {venir.prsub.3s} hoy.|I don't think she'll come today.
+[Es posible que] {llover.prsub.3s:} esta tarde.|It might rain this afternoon.
+[Me molesta que] siempre {llegar.prsub.3p} tarde.|It annoys me that they always arrive late.
+[Dudo que] lo {saber.prsub.3s}.|I doubt he knows.
+[Es necesario que] {hacer.prsub.1p} algo.|We need to do something.
+¡[Qué pena que] no {poder.prsub.2p} quedaros!|What a shame you can't all stay!
+[Es mejor que] {ir.prsub.1p} en metro.|We'd better go by metro.
+[No es verdad que] {ser.prsub.3s:} tan caro.|It isn't true that it's so expensive.
+[Me encanta que] me {llamar.prsub.2s}.|I love it that you call me.
+[Tengo miedo de que] no {haber.prsub.3s:} entradas.|I'm afraid there may be no tickets.`,
+Q4: `
+[Cuando] {llegar.prsub.2s} a casa, llámame.|When you get home, call me.
+[Cuando] {tener.prsub.1s} dinero, viajaré a Japón.|When I have money, I'll travel to Japan.
+Te escribiré [en cuanto] {saber.prsub.1s} algo.|I'll write to you as soon as I know something.
+[Cuando] {ser.prsub.1s} mayor, quiero vivir en el campo.|When I'm older, I want to live in the country.
+Saldremos [cuando] {volver.prsub.3s} tu padre.|We'll go out when your father gets back.
+Quédate aquí [hasta que] {venir.prsub.1s}.|Stay here until I come.
+[Cuando] {poder.prsub.2s}, mándame las fotos.|When you can, send me the photos.
+[En cuanto] {terminar.prsub.1p}, nos vamos.|As soon as we finish, we'll leave.
+[Cuando] {ir.prsub.2p} a Madrid, avisadme.|When you all go to Madrid, let me know.
+[Cuando] {ver.prsub.2s} a Ana, dale un beso.|When you see Ana, give her a kiss.
+[Mientras] {vivir.prsub.1s} aquí, cuidaré el jardín.|As long as I live here, I'll look after the garden.
+[Cuando] {hacer.prsub.3s:} calor, iremos a la piscina.|When it's hot, we'll go to the pool.`,
 };
 
 export const WHY = {
@@ -321,6 +374,10 @@ export const WHY = {
   S4: 'The first verb is past or condicional and triggers the subjunctive, so the second one takes the -ra form.',
   H1: 'A past that can no longer change: si + hubiera + participle, then habría + participle.',
   H2: 'Past condition, present result: si + hubiera + participle, then the simple condicional.',
+  Q1: 'Wanting, asking or hoping that something happens: the verb after “que” takes the present subjunctive.',
+  Q2: '“Para que”, “antes de que”, “sin que” and “a no ser que” always take the subjunctive.',
+  Q3: 'A feeling, a judgement or a doubt about something: the verb after “que” takes the present subjunctive.',
+  Q4: '“Cuando” about something that has not happened yet takes the present subjunctive, not the future.',
 };
 
 // Codes used for the "si" block at the end of a session.
@@ -349,7 +406,9 @@ export function parse(code, line) {
 
 export const SENTENCES = Object.entries(RAW).flatMap(([code, text]) => text.trim().split('\n').map(l => parse(code, l)));
 
-// Fifteen topics, in the order they first appear. After that the weakest return first.
+// Topics in the order they first appear; after that the weakest return first.
+// `added` ones arrived later: they come next, however far the learner already is.
+// Keep new ones at the end, because a topic’s tile drawing follows its position.
 export const FOCUS = [
   { id: 'si2', group: 'unreal', title: 'Si tuviera, haría', codes: ['S1'],
     lead: 'For something that is not real now: si + imperfecto de subjuntivo, then the condicional. Either half can come first.',
@@ -426,11 +485,21 @@ export const FOCUS = [
     rows: [['busqué, buscó', 'buscar'], ['llegué, llegó', 'llegar'], ['empecé, empezó', 'empezar']],
     trap: 'The accent carries the meaning: hablo is “I speak”, habló is “he spoke”.',
     forms: { t: ['pret'], p: ['1s', '1s', '3s'], v: ['buscar', 'llegar', 'pagar', 'jugar', 'empezar', 'hablar', 'trabajar', 'comprar'] } },
+  { id: 'para', added: true, group: 'unreal', title: 'Para que seas', codes: ['Q1', 'Q2', 'Q3', 'Q4'],
+    lead: 'After para que, quiero que, espero que, es importante que, and cuando about the future, Spanish uses the present subjunctive.',
+    rows: [['Te lo digo para que lo sepas.', 'I am telling you so that you know.'], ['Quiero que seas feliz.', 'I want you to be happy.'], ['Cuando llegues, llámame.', 'When you get there, call me.']],
+    trap: 'Two different people: quiero que vengas. Only one person: the infinitive, quiero venir.',
+    forms: { t: ['prsub'], v: ['hablar', 'comer', 'vivir', 'ser', 'estar', 'ir', 'tener', 'hacer', 'poder', 'venir', 'decir', 'saber'] } },
+  { id: 'subirr', added: true, group: 'unreal', title: 'Sea, vaya, tenga', codes: ['Q1', 'Q3'],
+    lead: 'Start from yo in the present, drop the -o and swap the endings: tengo gives tenga. A few verbs have to be learned by heart.',
+    rows: [['sea, vaya, haya', 'ser, ir, haber'], ['sepa, dé, esté', 'saber, dar, estar'], ['tenga, haga, diga, ponga', 'tener, hacer, decir, poner'], ['pueda, podamos', 'poder'], ['busque, llegue, empiece', 'buscar, llegar, empezar']],
+    trap: '-ar verbs take e (hable). -er and -ir verbs take a (coma, viva).',
+    forms: { t: ['prsub'], v: ['ser', 'ir', 'haber', 'saber', 'dar', 'estar', 'tener', 'hacer', 'decir', 'poner', 'venir', 'salir', 'conocer', 'poder', 'querer', 'pedir', 'dormir', 'sentir', 'buscar', 'llegar', 'empezar', 'jugar', 'oír', 'ver'] } },
 ];
 
 // One verb a day through every time, always the same person.
 export const WARMUP_VERBS = ['hacer', 'ir', 'tener', 'decir', 'poder', 'venir', 'poner', 'saber', 'querer', 'estar', 'ser', 'salir', 'dar', 'ver', 'traer', 'dormir', 'pedir', 'volver', 'conducir', 'escribir', 'leer', 'oír', 'empezar', 'romper'];
 export const WARMUP = [
   ['pres', 'Normalmente'], ['perf', 'Hoy'], ['pret', 'Ayer'], ['impf', 'Antes, siempre'],
-  ['fut', 'Algún día'], ['cond', 'En tu lugar'], ['isub', 'Ojalá ahora'],
+  ['fut', 'Algún día'], ['cond', 'En tu lugar'], ['prsub', 'Es posible que'], ['isub', 'Ojalá ahora'],
 ];

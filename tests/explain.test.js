@@ -21,6 +21,16 @@ test('says how an irregular form is built', () => {
   assert.equal(build('hablar', 'fut', '1s'), '');
 });
 
+test('says how the present subjunctive is built', () => {
+  assert.equal(build('hablar', 'prsub', '1s'), 'From yo hablo: drop -o, add -e.');
+  assert.equal(build('tener', 'prsub', '2s'), 'From yo tengo: drop -o, add -a.');
+  assert.equal(build('poder', 'prsub', '1s'), 'o turns into ue, except for nosotros and vosotros.');
+  assert.equal(build('dormir', 'prsub', '1p'), 'o turns into ue, and into u for nosotros and vosotros.');
+  assert.equal(build('buscar', 'prsub', '1s'), 'c turns into qu before e, in every person.');
+  assert.equal(build('empezar', 'prsub', '1s'), 'e turns into ie, except for nosotros and vosotros. z turns into c before e, in every person.');
+  assert.equal(build('ser', 'prsub', '1s'), 'Fully irregular. Learn it as a set.');
+});
+
 test('names the slip', () => {
   const d = (x, ...a) => diagnose(grade(x, ...a), ...a);
   assert.equal(d('hacía', 'hacer', 'cond', '1s'), '“hacía” is the imperfecto (was doing, used to do).');

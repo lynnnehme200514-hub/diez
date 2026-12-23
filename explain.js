@@ -2,8 +2,8 @@
 
 import { VERBS, PRONOUN, conj, isIrregular } from './engine.js';
 
-const SHORT = { pres: 'presente', perf: 'pretérito perfecto', pret: 'indefinido', impf: 'imperfecto', plup: 'pluscuamperfecto', fut: 'futuro', cond: 'condicional', isub: 'imperfecto de subjuntivo', psub: 'pluscuamperfecto de subjuntivo', condp: 'condicional compuesto', part: 'participle' };
-export const SENSE = { pres: 'now', perf: 'time still open', pret: 'finished past', impf: 'was doing, used to do', plup: 'before another past', fut: 'will', cond: 'would', isub: 'after an unreal si', psub: 'unreal si in the past', condp: 'would have', part: 'used after haber' };
+const SHORT = { pres: 'presente', prsub: 'presente de subjuntivo', perf: 'pretérito perfecto', pret: 'indefinido', impf: 'imperfecto', plup: 'pluscuamperfecto', fut: 'futuro', cond: 'condicional', isub: 'imperfecto de subjuntivo', psub: 'pluscuamperfecto de subjuntivo', condp: 'condicional compuesto', part: 'participle' };
+export const SENSE = { pres: 'now', prsub: 'after quiero que, para que', perf: 'time still open', pret: 'finished past', impf: 'was doing, used to do', plup: 'before another past', fut: 'will', cond: 'would', isub: 'after an unreal si', psub: 'unreal si in the past', condp: 'would have', part: 'used after haber' };
 export const shortName = t => SHORT[t];
 
 /** One line on how this form is made. Empty when the verb is fully regular here. */
@@ -14,6 +14,7 @@ export function build(v, t, p) {
     const [aux, part] = conj(v, t, p).split(' ');
     return `${aux} + ${part}.${isIrregular(v, 'part') ? ' The participle is irregular.' : ''}`;
   }
+  if (t === 'prsub') return buildPresentSubjunctive(v);
   if (t === 'isub') return `From ellos ${conj(v, 'pret', '3p')}: drop -ron, add -ra.`;
   if (!isIrregular(v, t)) return '';
   if (t === 'fut' || t === 'cond') return `Stem ${V.fut ?? conj(v, 'fut', '1s').slice(0, -1)}-, then the normal endings.`;
@@ -31,6 +32,22 @@ export function build(v, t, p) {
   // A yo form that only follows from the stem change needs no line of its own.
   if (V.yo && sc) return `yo is ${V.yo}. Then ${sc}`;
   return sc || `Only yo is irregular: ${V.yo}.`;
+}
+
+function buildPresentSubjunctive(v) {
+  const V = VERBS[v], ending = v.endsWith('ar') ? '-e' : '-a';
+  if (V.sub) return 'Fully irregular. Learn it as a set.';
+  if (V.yo || V.pres) return `From yo ${conj(v, 'pres', '1s')}: drop -o, add ${ending}.`;
+  const lines = [];
+  if (V.sc) {
+    const [a, b] = V.sc.split('>');
+    lines.push(v.endsWith('ir')
+      ? `${a} turns into ${b}, and into ${a === 'o' ? 'u' : 'i'} for nosotros and vosotros.`
+      : `${a} turns into ${b}, except for nosotros and vosotros.`);
+  }
+  const spell = [['car', 'c', 'qu'], ['gar', 'g', 'gu'], ['zar', 'z', 'c']].find(([end]) => v.endsWith(end));
+  if (spell) lines.push(`${spell[1]} turns into ${spell[2]} before e, in every person.`);
+  return lines.join(' ') || `From yo ${conj(v, 'pres', '1s')}: drop -o, add ${ending}.`;
 }
 
 /** What the learner's answer actually was. */
