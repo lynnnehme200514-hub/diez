@@ -8,10 +8,10 @@ const read = f => readFileSync(new URL(f, import.meta.url));
 
 export function stamp() {
   const list = read('sw.js').toString().match(/FILES = \[(.+?)\]/s)[1];
-  const files = [...list.matchAll(/'(.+?)'/g)].map(m => m[1]).filter(f => f !== './').sort();
+  const files = [...list.matchAll(/'(.+?)'/g)].map(m => m[1]).filter(f => !f.endsWith('/')).sort();
   const hash = createHash('sha256');
   // Line endings differ between Windows and the server, so they are ignored.
-  for (const f of files) hash.update(f).update(f.endsWith('.png') ? read(f) : read(f).toString().replace(/\r\n/g, '\n'));
+  for (const f of files) hash.update(f).update(/\.(png|webp|woff2)$/.test(f) ? read(f) : read(f).toString().replace(/\r\n/g, '\n'));
   return 'diez-' + hash.digest('hex').slice(0, 8);
 }
 

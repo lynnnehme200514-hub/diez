@@ -2,17 +2,17 @@
   "id": "./",
   "name": "Diez",
   "short_name": "Diez",
-  "description": "Ten minutes of Spanish verbs a day.",
+  "description": "A small Spanish library: ten minutes of verbs a day, my vocabulary, writing, grammar and a game.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#ffffff",
-  "theme_color": "#1f3fa6",
+  "background_color": "#1c2f63",
+  "theme_color": "#1c2f63",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/icon-mask.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }

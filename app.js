@@ -4,6 +4,12 @@ import { LESSONS } from './lessons.js';
 import { SESSION, PHASES, load, newState, isoDay, focusFor, createSession, wall, accuracy, mixups, stubborn } from './session.js';
 import { build, diagnose, shortName, SENSE } from './explain.js';
 import { tile } from './tile.js';
+import { WORDS } from './vocab.js';
+import { newVocab, loadVocab, wordsFor, record, stats } from './vocabulary.js';
+import { vocabScreen, stopReview, reviewing } from './vocabview.js';
+import { pack, unpack } from './backup.js';
+import { gameScreen, stopGame } from './gameview.js';
+import { libraryHtml, wireLibrary, closed, bookFor } from './library.js';
 
 const KEY = 'diez';
 const app = document.getElementById('app');
@@ -22,6 +28,9 @@ let storageOk = true;
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); storageOk = true; } catch { storageOk = false; }
 }
+const WORD_KEY = 'diez-vocab';
+let words = (() => { try { return loadVocab(localStorage.getItem(WORD_KEY)); } catch { return newVocab(); } })();
+function saveWords() { try { localStorage.setItem(WORD_KEY, JSON.stringify(words)); } catch { storageOk = false; } }
 navigator.storage?.persist?.().catch(() => {});
 
 // ---------- speech ----------
@@ -33,8 +42,8 @@ const pickVoice = () => {
 };
 pickVoice();
 window.speechSynthesis?.addEventListener?.('voiceschanged', pickVoice);
-function speak(text) {
-  if (!state.set.sound || !window.speechSynthesis) return;
+function speak(text, always = false) {
+  if (!(state.set.sound || always) || !window.speechSynthesis) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   u.lang = 'es-ES'; u.rate = 0.95;
@@ -76,16 +85,17 @@ function installHtml() {
 
 function today() {
   const date = isoDay(), day = state.days[date], f = focusFor(state, date);
-  const left = Math.ceil((SESSION - (day?.sec ?? 0)) / 60);
-  let body;
-  if (day?.done) {
-    const next = focusFor({ ...state, days: {} }, date);
-    body = `<div><h1>Today is done</h1><p class="muted about">${state.done} ${state.done === 1 ? 'tile' : 'tiles'} on the wall. Next time: <span lang="es">${next.title}</span>.</p></div>`;
-  } else {
-    body = `<div><h1 lang="es">${f.title}</h1><p class="muted about">${f.lead}</p></div>
-      <button class="main-btn" id="start">${day?.sec ? `Continue, ${left} min left` : 'Start 10 minutes'}</button>`;
-  }
-  app.innerHTML = `${wallHtml()}<div class="home">${body}${storageOk ? '' : '<p>This browser is blocking storage, so progress will be lost when you close the page. Turn off private browsing.</p>'}${installHtml()}</div>`;
+  const days = wall(state, date), row = Math.floor(days.findIndex(d => d.date === date) / 7) * 7;
+  const week = days.slice(row, row + 7).map((d, i) => ({ state: d.state, now: d.date === date, focus: d.focus ?? (d.date === date ? f : FOCUS[(row + i) % FOCUS.length]).id ?? f.id }));
+  const next = day?.done ? focusFor({ ...state, days: {} }, date) : f;
+  const below = `${storageOk ? '' : '<p>This browser is blocking storage, so progress will be lost when you close the page. Turn off private browsing.</p>'}${installHtml()}`;
+  app.innerHTML = libraryHtml({
+    title: next.title, lead: day?.done ? 'Your next topic, for tomorrow.' : next.lead, done: !!day?.done,
+    started: !!day?.sec, left: Math.ceil((SESSION - (day?.sec ?? 0)) / 60),
+    waiting: { vocab: stats(words, wordsFor(WORDS, words).filter(w => !w.rude), date).due },
+    week, weekLabel: `This week: ${week.filter(d => d.state === 'done').length} of 7 days done`,
+  }, below && `<div class="home">${below}</div>`);
+  wireLibrary(app);
   $('#start')?.addEventListener('click', () => { location.hash = 'session'; });
   $('#install')?.addEventListener('click', async () => { const e = installEvent; installEvent = null; await e.prompt(); today(); });
 }
@@ -304,29 +314,28 @@ function progress() {
     return `<div class="${T.group}"><p>${T.name}<span>${a === null ? 'not yet' : Math.round(a * 100) + '%'}</span></p><div class="meter"><i style="width:${(a ?? 0) * 100}%"></i></div></div>`;
   }).join('');
   const mix = mixups(state).slice(0, 4), hard = stubborn(state).slice(0, 8);
-  app.innerHTML = `<div class="page"><section><h1>Where you stand</h1><p class="muted about">Your last 20 answers in each tense.</p><div class="times">${rows}</div></section>
+  app.innerHTML = `<div class="page">${wallHtml()}<section><h1>Where you stand</h1><p class="muted about">Your last 20 answers in each tense.</p><div class="times">${rows}</div></section>
     <section><h2>What you mix up</h2>${mix.length ? `<ul class="miss">${mix.map(m => `<li><b lang="es">${TENSES[m.gave].ex} for ${TENSES[m.want].ex}</b><span>${shortName(m.gave)} for ${shortName(m.want)}, ${m.n} ${m.n === 1 ? 'time' : 'times'}</span></li>`).join('')}</ul>` : '<p class="muted about">When you write one tense and need another, the pair shows up here.</p>'}</section>
     <section><h2>Stubborn forms</h2>${hard.length ? `<ul class="miss">${hard.map(h => { const [v, t] = h.key.split('.'); return `<li><b lang="es">${conj(v, t, '1s')}</b><span>${v}, ${shortName(t)}, missed ${h.wrong} ${h.wrong === 1 ? 'time' : 'times'}</span></li>`; }).join('')}</ul>` : '<p class="muted about">Forms you miss collect here until you get them right three times.</p>'}</section>
     <section><h2>Settings</h2>
       <label class="set">Practise vosotros<input type="checkbox" id="vos" ${state.set.vos ? 'checked' : ''}></label>
       <label class="set">Read answers aloud<input type="checkbox" id="sound" ${state.set.sound ? 'checked' : ''}></label>
-      <div class="set" style="display:block;padding-top:16px"><p>Your progress lives only on this phone. Copy it to keep a backup or move to another phone.</p>
+      <div class="set" style="display:block;padding-top:16px"><p>Everything in the library, your texts included, lives only on this phone. Copy it to keep a backup or move to another phone.</p>
       <div class="row"><button class="line-btn" id="copy">Copy backup</button><button class="line-btn" id="restore">Restore backup</button></div><div id="box" aria-live="polite"></div></div>
     </section></div>`;
   $('#vos').addEventListener('change', e => { state.set.vos = e.target.checked; save(); });
   $('#sound').addEventListener('change', e => { state.set.sound = e.target.checked; save(); });
   const box = $('#box');
   $('#copy').addEventListener('click', async () => {
-    const text = JSON.stringify(state);
+    const text = pack(localStorage);
     try { await navigator.clipboard.writeText(text); box.innerHTML = '<p class="about">Backup copied. Paste it into a note to keep it.</p>'; }
     catch { box.innerHTML = '<textarea readonly aria-label="Backup"></textarea><p>Copy this text and keep it in a note.</p>'; $('textarea', box).value = text; $('textarea', box).select(); }
   });
   $('#restore').addEventListener('click', () => {
-    box.innerHTML = '<textarea aria-label="Paste your backup" placeholder="Paste your backup here"></textarea><div class="row"><button class="line-btn" id="use">Replace my progress</button></div><p id="msg"></p>';
+    box.innerHTML = '<textarea aria-label="Paste your backup" placeholder="Paste your backup here"></textarea><div class="row"><button class="line-btn" id="use">Replace everything here</button></div><p id="msg"></p>';
     $('#use', box).addEventListener('click', () => {
-      const text = $('textarea', box).value.trim(), got = load(text);
-      if (!Object.keys(got.days).length) { $('#msg', box).textContent = 'That text is not a Diez backup. Copy the whole text and try again.'; return; }
-      state = got; save(); progress();
+      if (!unpack($('textarea', box).value.trim(), localStorage)) { $('#msg', box).textContent = 'That text is not a Diez backup. Copy the whole text and try again.'; return; }
+      location.reload();
     });
   });
 }
@@ -374,23 +383,49 @@ function lessons() {
   draw();
 }
 
+// ---------- game ----------
+
+function game() {
+  gameScreen({
+    app, vos: state.set.vos,
+    words: () => wordsFor(WORDS, words),
+    onVerbMiss: (want, gave) => { const k = `${want}>${gave}`; state.mix[k] = (state.mix[k] ?? 0) + 1; save(); },
+    onWordMiss: id => { record(words, id, 'wrong', isoDay()); saveWords(); },
+  });
+}
+
+// ---------- vocabulary ----------
+
+const vocab = () => vocabScreen({
+  app, state: words, today: isoDay(), fit, save: saveWords,
+  words: () => wordsFor(WORDS, words),
+  speak: (text, always) => speak(text, always),
+});
+
 // ---------- routes ----------
 
-const route = () => ({ '#session': 'session', '#progress': 'progress', '#lessons': 'lessons' })[location.hash.split('/')[0]] ?? 'today';
+const route = () => ({ '#session': 'session', '#progress': 'progress', '#lessons': 'lessons', '#game': 'game', '#vocab': 'vocab' })[location.hash.split('/')[0]] ?? 'today';
+// Full screens that must not be interrupted by an update.
+const busy = () => ['session', 'game'].includes(route()) || reviewing();
+let was = null;
 function go() {
-  const r = route();
+  const r = route(), book = bookFor(r);
   if (r !== 'session') stopSession();
-  if (updateWaiting && r !== 'session') return location.reload();
-  document.body.classList.toggle('busy', r === 'session');
-  document.querySelectorAll('#tabs a').forEach(a => a.getAttribute('href') === '#' + r ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
-  ({ today, progress, lessons, session: startSession })[r]();
+  if (r !== 'game') stopGame();
+  if (r !== 'vocab') stopReview();
+  if (updateWaiting && !busy()) return location.reload();
+  if (was && was !== r) closed(was);
+  was = r;
+  document.body.className = r === 'today' ? 'room' : busy() ? 'busy' : book ? `inside ${book.cloth}` : 'busy';
+  document.querySelector('#top strong').textContent = book?.name ?? '';
+  ({ today, progress, lessons, game, vocab, session: startSession })[r]();
   scrollTo(0, 0);
 }
 // A new version was downloaded: switch to it, but never in the middle of a session.
 let updateWaiting = false;
 addEventListener('hashchange', go);
 // Opening the app always lands on Today, even if it was closed in the middle of a session.
-if (route() === 'session') history.replaceState(null, '', '#today');
+if (busy()) history.replaceState(null, '', '#today');
 go();
 
 if ('serviceWorker' in navigator) {
@@ -401,6 +436,6 @@ if ('serviceWorker' in navigator) {
   }).catch(() => {});
   sw.addEventListener('controllerchange', () => {
     if (!updating) return;
-    if (route() === 'session') updateWaiting = true; else location.reload();
+    if (busy()) updateWaiting = true; else location.reload();
   });
 }

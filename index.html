@@ -4,25 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Diez</title>
-<meta name="description" content="Ten minutes of Spanish verbs a day.">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1636" media="(prefers-color-scheme: dark)">
+<meta name="description" content="A small library of Spanish: ten minutes of verbs a day, your own vocabulary, writing, lessons and a game.">
+<meta name="theme-color" content="#1c2f63">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Diez">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preload" href="fonts/young-serif.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="library.css">
+<link rel="stylesheet" href="game.css">
 </head>
-<body>
+<body class="room">
+<header id="top"><a href="#today">Library</a><strong></strong></header>
 <main id="app"></main>
-<nav id="tabs" aria-label="Sections">
-  <a href="#today">Today</a>
-  <a href="#progress">Progress</a>
-  <a href="#lessons">Lessons</a>
-</nav>
 <noscript>Diez needs JavaScript to run.</noscript>
-<script type="module" src="app.js"></script>
+<script>
+  // Only on a first visit with a poor connection: say so instead of staying empty.
+  const lost = () => { document.getElementById('app').innerHTML = '<div class="page lost"><h1>The library did not load</h1><p>Check your internet and try again. After the first time it opens without internet.</p><button class="main-btn" onclick="location.reload()">Try again</button></div>'; };
+</script>
+<script type="module" src="app.js" onerror="lost()"></script>
 </body>
 </html>
